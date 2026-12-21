@@ -1,0 +1,20 @@
+# External simulator binaries & local workspace files
+Digital/
+Digital.zip
+.agents/
+.agent/
+ceir_exams.pdf
+
+# KiCad backups & temporary files
+kicad/*-backups/
+*.lck
+*.kicad_prl
+fp-info-cache
+*-save.pro
+*-save.kicad_pcb
+*-save.kicad_sch
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
