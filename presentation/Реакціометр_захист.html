@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Реакціометр на двох гравців — Захист проєкту</title>
+<style>
+  /* Canva-inspired "Modern Tech Keynote" template:
+     warm cream canvas, deep midnight ink, cobalt & coral accents,
+     soft organic geometric shapes, crisp editorial hierarchy */
+  :root {
+    --cream: #faf6f0;
+    --paper: #ffffff;
+    --ink: #161925;
+    --muted: #5a6072;
+    --line: #e4ddd3;
+    --cobalt: #2b4eff;
+    --cobalt-soft: #edf0ff;
+    --coral: #f05a3e;
+    --coral-soft: #fff1ed;
+    --teal: #179b7e;
+    --teal-soft: #eafaf5;
+    --amber: #e69d24;
+    --amber-soft: #fff8e8;
+    --dark: #141724;
+    --dark-card: rgba(255, 255, 255, 0.08);
+    --display: "Bahnschrift", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: #10131e;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Interactive screen layout */
+  @media screen {
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide {
+      display: none;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.52);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .slide.active { display: flex; }
+    .nav-bar {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 23, 36, 0.88);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+    }
+    .nav-bar button {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .nav-bar button:hover { background: rgba(255,255,255,0.14); }
+  }
+
+  /* Exact 16:9 full-bleed PDF export */
+  @page {
+    size: 13.3333in 7.5in;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #fff; width: 1280px; margin: 0; padding: 0; overflow: visible; }
+    .nav-bar { display: none !important; }
+    .deck { display: block; width: 1280px; }
+    .slide {
+      display: flex !important;
+      width: 1280px;
+      height: 720px;
+      margin: 0;
+      transform: none !important;
+      border-radius: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+
+  /* Base Canva-style slide */
+  .slide {
+    background: var(--cream);
+    flex-direction: column;
+    padding: 40px 54px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Soft Canva decorative shapes */
+  .deco-blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .deco-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 22px solid rgba(43, 78, 255, 0.06);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .deco-dots {
+    position: absolute;
+    width: 112px;
+    height: 72px;
+    background-image: radial-gradient(rgba(22, 25, 37, 0.14) 2px, transparent 2px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide > *:not(.deco-blob):not(.deco-ring):not(.deco-dots) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Top header with pill eyebrow + bold display title */
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--line);
+  }
+  .hdr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--coral);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kicker::before {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--coral);
+  }
+  .hdr h2 {
+    font-family: var(--display);
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.08;
+  }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--cobalt);
+    padding: 6px 14px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .tag-coral { background: var(--coral); }
+  .tag-teal { background: var(--teal); }
+  .tag-dark { background: var(--ink); }
+
+  .ftr {
+    margin-top: auto;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .ftr-page {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+    background: #ede6dc;
+    padding: 3px 11px;
+    border-radius: 999px;
+  }
+
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+
+  /* Canva soft rounded cards with colored top accent dots / bars */
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 6px 20px rgba(22, 25, 37, 0.045);
+  }
+  .card-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    background: var(--cobalt);
+    flex-shrink: 0;
+  }
+  .card-num.coral { background: var(--coral); }
+  .card-num.teal { background: var(--teal); }
+  .card-num.amber { background: var(--amber); }
+  .card-num.dark { background: var(--ink); }
+
+  .card h3 {
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card p, .card li {
+    font-size: 14px;
+    line-height: 1.48;
+    color: #323748;
+  }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    padding: 9px 14px;
+    border-radius: 0 10px 10px 0;
+    color: var(--ink);
+  }
+  .formula-sm {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #f5f1ea;
+    border-left: 3.5px solid var(--coral);
+    padding: 7px 11px;
+    border-radius: 0 8px 8px 0;
+    color: var(--ink);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: #efeae2;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 500px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--dark-card);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .kpi .val {
+    font-family: var(--display);
+    font-size: 23px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .kpi .val.accent-c { color: #ff8c73; }
+  .kpi .val.accent-b { color: #8ea4ff; }
+  .kpi .val.accent-t { color: #5ce0bf; }
+  .kpi .lbl { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pill-t { background: var(--teal-soft); color: #0f7660; border: 1px solid #99e5d1; }
+  .pill-b { background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid #c6d0ff; }
+  .pill-c { background: var(--coral-soft); color: var(--coral); border: 1px solid #ffd0c4; }
+
+  .img-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    overflow: hidden;
+    gap: 8px;
+    box-shadow: 0 6px 20px rgba(22, 25, 37, 0.045);
+  }
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .img-cap {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--paper);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 16px rgba(22, 25, 37, 0.04);
+  }
+  th, td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #efeae2;
+    text-align: left;
+  }
+  th {
+    background: var(--ink);
+    font-family: var(--display);
+    font-weight: 700;
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fcfaf7; }
+
+  .callout {
+    background: var(--cobalt-soft);
+    border-left: 5px solid var(--cobalt);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .callout-coral {
+    background: var(--coral-soft);
+    border-left: 5px solid var(--coral);
+  }
+
+  /* Slide 1: Bold Canva Split-Hero Title */
+  .slide-title {
+    background: var(--dark);
+    color: #f8fafc;
+    padding: 50px 58px 30px;
+  }
+  .title-grid {
+    display: grid;
+    grid-template-columns: 1.18fr 0.92fr;
+    gap: 40px;
+    align-items: center;
+    flex: 1;
+  }
+  .slide-title .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--coral);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .slide-title h1 {
+    font-family: var(--display);
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-bottom: 16px;
+  }
+  .slide-title h1 span {
+    color: #ff8c73;
+  }
+  .slide-title .sub {
+    font-size: 17.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    max-width: 540px;
+  }
+  .hero-frame {
+    position: relative;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(43,78,255,0.35), rgba(240,90,62,0.35));
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    width: fit-content;
+  }
+  .hero-frame img {
+    display: block;
+    width: auto;
+    height: 492px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #141724;
+  }
+  .hero-cap {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+    text-align: center;
+    font-weight: 500;
+  }
+  .slide-title .ftr {
+    border-top: 1px solid rgba(255,255,255,0.14);
+    color: #94a3b8;
+  }
+  .slide-title .ftr-page {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+  }
+
+  /* Closing "Дякую за увагу" banner on slide 9 */
+  .thanks-banner {
+    flex: 1;
+    border-radius: 20px;
+    background: var(--dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(22, 25, 37, 0.16);
+    padding: 28px;
+  }
+  .thanks-banner h3 {
+    font-family: var(--display);
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+  }
+  .thanks-accent {
+    width: 86px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--coral), var(--cobalt));
+    margin-top: 14px;
+    position: relative;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide slide-title active">
+    <div class="deco-blob" style="width:420px;height:420px;right:-110px;top:-120px;background:rgba(43,78,255,0.22);"></div>
+    <div class="deco-blob" style="width:300px;height:300px;left:-90px;bottom:-110px;background:rgba(240,90,62,0.18);"></div>
+    <div class="deco-dots" style="left:48px;bottom:86px;background-image:radial-gradient(rgba(255,255,255,0.14) 2px, transparent 2px);"></div>
+
+    <div class="title-grid">
+      <div>
+        <div class="eyebrow">Цифрова електроніка · Тема №4</div>
+        <h1>Реакціометр<br><span>на двох гравців</span></h1>
+        <p class="sub">Вимірювання часу реакції 0–999 мс із точністю до 1 мс, випадковою затримкою, взаємним блокуванням і захистом від фальстарту — на жорсткій цифровій логіці без мікроконтролера.</p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val accent-b">9 ІС</div><div class="lbl">Без мікроконтролера</div></div>
+          <div class="kpi"><div class="val accent-t">1024 Гц</div><div class="lbl">Кварц 32 768 Гц (÷32)</div></div>
+          <div class="kpi"><div class="val accent-c">1,7 / 5,1 с</div><div class="lbl">Випадкова затримка</div></div>
+        </div>
+        <div style="font-family:var(--display); font-size:19px; color:#fff; font-weight:700;">Арсен Франчук</div>
+        <div style="font-size:13px; color:#94a3b8; margin-top:4px;">Digital · Falstad CircuitJS · Kingst LA1010 · Siglent · KiCad 10</div>
+      </div>
+      <div class="hero-frame">
+        <img src="../media/Макетна плата зверху.jpg" alt="Зібраний макет реакціометра">
+        <div class="hero-cap">Зібраний макет пристрою (9 ІС, 3 × 7-сегм. індикатори)</div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Екзаменаційний проєкт · Реакціометр на двох гравців</span>
+      <span class="ftr-page">1 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: TASK & REQUIREMENTS -->
+  <section class="slide">
+    <div class="deco-blob" style="width:240px;height:240px;right:-70px;bottom:-70px;background:rgba(240,90,62,0.09);"></div>
+    <div class="deco-ring" style="width:160px;height:160px;right:60px;top:-70px;border-width:18px;"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Огляд проєкту</span>
+        <h2>Постановка задачі та інженерні вимоги</h2>
+      </div>
+      <span class="tag tag-coral">Задача</span>
+    </div>
+    <div class="body">
+      <div class="callout">
+        <strong>Мета:</strong> спроєктувати й зібрати пристрій на дискретних логічних ІС, який після натискання «Старт» витримує випадкову паузу 1–5 с, подає світловий сигнал <code>LED_GO</code>, вимірює час реакції в мілісекундах (<code>0–999 мс</code>) і визначає переможця між двома гравцями.
+      </div>
+      <div class="grid-3" style="flex:1;">
+        <div class="card">
+          <h3><span class="card-num">1</span> Тактування ≈ 1 кГц</h3>
+          <p>Кварцовий генератор <code>32 768 Гц</code> + дільник <code>CD4060BE</code> (вихід <code>Q5 = ÷32</code> → <strong>1024 Гц</strong>). Систематична похибка <code>+2,4%</code>, нульовий температурний дрейф.</p>
+        </div>
+        <div class="card">
+          <h3><span class="card-num coral">2</span> Випадкова затримка</h3>
+          <p>Принцип «кубика»: <code>U4B (CD4013)</code> зчитує <code>Q8 = 128 Гц</code> при відпусканні «Старт» і через діод <code>1N4148</code> перемикає час <code>NE555</code> (<code>~1,7 с</code> або <code>~5,1 с</code>).</p>
+        </div>
+        <div class="card">
+          <h3><span class="card-num teal">3</span> Лічильник 0–999 мс</h3>
+          <p>Каскад із трьох декадних лічильників-драйверів <code>3 × CD40110BE</code> прямо на три 7-сегментні індикатори (спільний катод) через резистори <code>330 Ом</code>.</p>
+        </div>
+        <div class="card">
+          <h3><span class="card-num amber">4</span> Взаємне блокування</h3>
+          <p>Два перехресно зв'язані D-тригери <code>U3 (CD4013BE)</code> фіксують першого гравця, миттєво зупиняють рахунок і блокують кнопку суперника.</p>
+        </div>
+        <div class="card">
+          <h3><span class="card-num dark">5</span> Захист від фальстарту</h3>
+          <p>Якщо гравець натисне до <code>LED_GO</code>, його тригер блокує вхід <code>D_GO</code> — сигнал старту не з'являється, табло лишається на <code>000</code>, світиться LED порушника.</p>
+        </div>
+        <div class="card">
+          <h3><span class="card-num">6</span> Антибрязкіт та живлення</h3>
+          <p>Асиметричні RC-фільтри + інвертори Шмітта <code>SN74HC14N</code> на всіх 3 кнопках. Невикористані входи заземлені. Живлення <code>5,0 В</code>, макс. струм <code>~232 мА</code> (ліміт ЛБЖ <code>300 мА</code>).</p>
+        </div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">2 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: BLOCK DIAGRAM -->
+  <section class="slide">
+    <div class="deco-blob" style="width:200px;height:200px;left:-60px;top:-60px;background:rgba(43,78,255,0.07);"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Структура системи</span>
+        <h2>Блок-схема та розподіл 9 мікросхем</h2>
+      </div>
+      <span class="tag">Архітектура</span>
+    </div>
+    <div class="body">
+      <div class="img-box" style="flex:1; padding:14px 18px;">
+        <img src="block_diagram.jpg" alt="Блок-схема реакціометра (ceir_exams.pdf)">
+      </div>
+      <table>
+        <tr>
+          <th>U1</th><th>U2</th><th>U3, U4</th><th>U5</th><th>U6</th><th>U7, U8, U9</th>
+        </tr>
+        <tr>
+          <td><code>CD4060BE</code><br>Дільник 32 768 Гц</td>
+          <td><code>NE555</code><br>Затримка 1,7 / 5,1 с</td>
+          <td><code>2 × CD4013BE</code><br>Блок A/B, GO, кубик</td>
+          <td><code>SN74HC14N</code><br>6× Шмітт-інвертори</td>
+          <td><code>SN74HC08N</code><br>4× І (строб + буфер)</td>
+          <td><code>3 × CD40110BE</code><br>Лічильники + драйвери</td>
+        </tr>
+      </table>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">3 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: DIGITAL LOGIC & FORMULAS -->
+  <section class="slide">
+    <div class="deco-blob" style="width:220px;height:220px;right:-80px;top:-80px;background:rgba(43,78,255,0.08);"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Етап 1 · Математика</span>
+        <h2>Основна цифрова логіка, формули та карти Карно</h2>
+      </div>
+      <span class="tag tag-teal">Логіка</span>
+    </div>
+    <div class="body">
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <h3><span class="card-num">1</span> Керування та стробування (<code>U6 = SN74HC08N</code>)</h3>
+            <div class="formula">NO_PRESS = Q̄<sub>A</sub> · Q̄<sub>B</sub> = ¬(Q<sub>A</sub> + Q<sub>B</sub>)</div>
+            <div class="formula">CLK_GATED = CLK_1K · Q<sub>GO</sub> · Q̄<sub>A</sub> · Q̄<sub>B</sub></div>
+            <p>За законом де Моргана інверсні виходи <code>CD4013</code> дозволяють реалізувати <code>NOR</code> на звичайному елементі <strong>І</strong> без зайвої ІС. 4-й елемент <code>U6D</code> буферизує <code>LED_GO</code>, щоб не просаджувати вихід <code>Q_GO</code>.</p>
+          </div>
+          <div class="card">
+            <h3><span class="card-num coral">2</span> Взаємне блокування, фальстарт і перенос</h3>
+            <div class="formula-sm">D<sub>A</sub> = Q̄<sub>B</sub> &nbsp;|&nbsp; D<sub>B</sub> = Q̄<sub>A</sub> &nbsp;|&nbsp; D<sub>GO</sub> = Q̄<sub>A</sub> · Q̄<sub>B</sub></div>
+            <div class="formula-sm">C̄O = ¬(Q<sub>3</sub> · Q<sub>0</sub> · ¬CK<sub>u</sub>) &nbsp;(перенос CD40110 при 9→0)</div>
+            <p><strong>Майже одночасне натискання:</strong> вікно гонитви <code>t_crit = t_pd + t_su ≈ 150–190 нс</code>. Якщо <code>Δt &gt; 0,2 мкс</code> — фіксується перший гравець; якщо <code>Δt &lt; t_pd</code> — обидва LED (нічия), але <code>NO_PRESS = 0</code> гарантовано зупиняє лічильник.</p>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px; min-height:0;">
+          <div class="img-box" style="flex:1.15;">
+            <img src="../math/1. Головна логіка/1.5 Карта Карно - Стробований такт (CLK_GATED).png" alt="Карта Карно CLK_GATED">
+            <div class="img-cap">Карта Карно CLK_GATED (Digital) — єдиний мінтерм m₁₂</div>
+          </div>
+          <div class="img-box" style="flex:0.85;">
+            <img src="../math/1. Головна логіка/1.7 Мінімізовані формули - Логіка керування та стробування такту.png" alt="Мінімізовані формули Digital">
+            <div class="img-cap">Мінімізовані формули та 16-рядковий тест TruthTable_16 (Digital: passed)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">4 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: CALCULATIONS -->
+  <section class="slide">
+    <div class="deco-dots" style="right:42px;bottom:54px;"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Аналогові та цифрові параметри</span>
+        <h2>Розрахунки частоти, затримок, антибрязкоту і живлення</h2>
+      </div>
+      <span class="tag tag-coral">Розрахунки</span>
+    </div>
+    <div class="body">
+      <div class="grid-3" style="flex:1;">
+        <div class="card">
+          <h3><span class="card-num">f</span> Такт 1024 Гц та похибка</h3>
+          <div class="formula-sm">f = 32 768 / 2⁵ = 1024 Гц</div>
+          <div class="formula-sm">T = 0,9766 мс · δ = +2,4%</div>
+          <ul>
+            <li>На реальних <code>200 мс</code> табло показує <code>204–205</code> (завищення <code>+4,8 мс</code>).</li>
+            <li>Дискретність квантування: <code>±1 відлік</code>.</li>
+            <li>Стабільність кварцу <code>±20 ppm</code> — похибка постійна й однакова для обох гравців.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="card-num coral">t</span> Затримка NE555 («кубик»)</h3>
+          <div class="formula-sm">RND=0: T₀ = ln(3)·470k·10µF ≈ 5,16 с</div>
+          <div class="formula-sm">RND=1: R_eq = 470k ∥ 180k = 130,2k</div>
+          <div class="formula-sm">T₁ ≈ 1,73 с (з урахув. V_D = 0,65 В)</div>
+          <ul>
+            <li><code>Q8 = 128 Гц</code> (півперіод <code>3,91 мс</code>) ≪ розкиду людської руки (<code>30–50 мс</code>) → <code>P(0) = P(1) = 0,5</code>.</li>
+            <li>Імпульс запуску <code>~TRIG</code>: <code>τ = 10k·100nF = 1 мс</code> (<code>t_trig ≈ 0,4 мс</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="card-num teal">I</span> Антибрязкіт і живлення</h3>
+          <div class="formula-sm">Натиск: τ = 1k·100nF = 0,1 мс</div>
+          <div class="formula-sm">Відпуск: τ = 100k·100nF = 10 мс</div>
+          <ul>
+            <li>Швидкий фронт натискання (<code>t_press ≈ 0,13 мс</code>) не вносить похибки навіть в 1 мс.</li>
+            <li>Повільне відпускання (<code>t_rel ≈ 6,5 мс</code>) + гістерезис <code>74HC14 (~1 В)</code> гасять брязкіт «Старт».</li>
+            <li>Піковий струм (<code>888</code> + LEDs + 9 ІС): <strong>232 мА</strong> → ліміт ЛБЖ <strong>300 мА</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <table>
+        <tr>
+          <th>Стан пристрою</th>
+          <th>LED_GO (зел.)</th>
+          <th>LED_A (черв.)</th>
+          <th>LED_B (син.)</th>
+          <th>Показання табло</th>
+        </tr>
+        <tr><td>Очікування (затримка NE555)</td><td>—</td><td>—</td><td>—</td><td><code>000</code></td></tr>
+        <tr><td>Активний рахунок</td><td>● світиться</td><td>—</td><td>—</td><td><code>000 → 999</code></td></tr>
+        <tr><td>Перемога A / Перемога B</td><td>● світиться</td><td>● (A) / —</td><td>— / ● (B)</td><td>Час переможця, мс</td></tr>
+        <tr><td>Фальстарт A / Фальстарт B</td><td>— (заблоковано)</td><td>● (порушник A)</td><td>● (порушник B)</td><td><code>000</code> (фіксовано)</td></tr>
+      </table>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">5 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: SCHEMATIC & SIMULATION -->
+  <section class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Схемотехніка та емуляція</span>
+        <h2>Принципова схема (KiCad) та симуляція (Digital + Falstad)</h2>
+      </div>
+      <span class="tag tag-teal">ERC = 0</span>
+    </div>
+    <div class="body">
+      <div style="display:grid; grid-template-columns:1.85fr 0.85fr; gap:18px; flex:1; min-height:0;">
+        <div class="img-box">
+          <img src="../kicad/reaction_meter.png" alt="Принципова схема KiCad">
+          <div class="img-cap">kicad/reaction_meter.kicad_sch — 9 ІС на DIP-панельках, 9 × 100 нФ розв'язки, 4 × M3, 0 помилок ERC</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <h3><span class="card-num">D</span> Цифрова (Digital)</h3>
+            <ul>
+              <li>Єдина самодостатня схема <code>sim/Реакціометр.dig</code> з усіма 9 ІС та 3 × 7-seg.</li>
+              <li>5/5 вбудованих тестів проходять через CLI: <code>Test_ReactionMeter_E2E</code>, <code>Test_Lockout_FSM</code>, <code>TruthTable_16</code>, <code>Lockout_Decode_Test</code>, <code>Carry_Reset_Test</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3><span class="card-num coral">F</span> Аналогова (Falstad)</h3>
+            <ul>
+              <li><code>Falstad - Затримка NE555.txt</code>: підтверджено <code>~1,73 с</code> та <code>~5,16 с</code> і фронт <code>DELAY_END</code>.</li>
+              <li><code>Falstad - Антибрязкіт кнопок.txt</code>: чистий вихід тригерів Шмітта без хибних фронтів.</li>
+            </ul>
+          </div>
+          <div class="card" style="background:var(--teal-soft); border-color:#99e5d1;">
+            <strong style="font-family:var(--display); font-size:15px; color:#0f5c4a;">Перевірка KiCad ERC</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;">
+              <span class="pill pill-t">0 помилок ERC</span>
+              <span class="pill pill-b">9 × 100 нФ</span>
+              <span class="pill pill-c">9 DIP-панельок</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">6 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: LOGIC ANALYZER & OSCILLOSCOPE -->
+  <section class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Етап 2 · Вимірювання</span>
+        <h2>Експериментальна перевірка: Kingst LA1010 та Siglent</h2>
+      </div>
+      <span class="tag tag-dark">Аналізатор</span>
+    </div>
+    <div class="body">
+      <div class="grid-2x2">
+        <div class="img-box">
+          <img src="../analyzer/KingstVIS - Нормальний цикл.jpg" alt="Нормальний цикл">
+          <div class="img-cap">1. Нормальний цикл: затримка ≈ 1,61 с → GO ↑ → фіксація A (~220 мс)</div>
+        </div>
+        <div class="img-box">
+          <img src="../analyzer/KingstVIS - Тактування 1024 Гц.jpg" alt="Тактування 1024 Гц">
+          <div class="img-cap">2. Тактування: f = 1024,59 Гц (T = 976 мкс, 50%), відхилення &lt; 0,06%</div>
+        </div>
+        <div class="img-box">
+          <img src="../analyzer/KingstVIS - Взаємне блокування.jpg" alt="Взаємне блокування">
+          <div class="img-cap">3. Взаємне блокування: натискання B через 350 мс після A заблоковане</div>
+        </div>
+        <div class="img-box">
+          <img src="../analyzer/KingstVIS - Фальстарт.jpg" alt="Фальстарт">
+          <div class="img-cap">4. Фальстарт: натискання A на 0,32 с блокує підйом GO і запуск COUNT_CLK</div>
+        </div>
+      </div>
+      <div class="callout callout-coral" style="padding:9px 15px; font-size:13.5px;">
+        <strong>Осцилограф Siglent SDS 1202X-E:</strong> RC-антибрязкіт кнопки «Старт» дає монотонний спад <code>5 В → 0 В</code> за <code>≈ 300 мкс</code> без брязкоту; розряд <code>C_T = 10 мкФ</code> на <code>NE555</code> відбувається від порогу <code>3,33 В (⅔ Vcc)</code> до <code>0 В</code> за <code>≈ 460 мкс</code>.
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">7 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: BREADBOARD -->
+  <section class="slide">
+    <div class="deco-blob" style="width:200px;height:200px;right:-60px;bottom:-60px;background:rgba(43,78,255,0.08);"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Реалізація · Етап 2</span>
+        <h2>Зібраний пристрій на макетній платі</h2>
+      </div>
+      <span class="tag">Макетка</span>
+    </div>
+    <div class="body">
+      <div class="grid-2" style="grid-template-columns:0.85fr 1.15fr; align-items:stretch;">
+        <div class="img-box">
+          <img src="../media/Макетна плата зверху.jpg" alt="Макетна плата зверху">
+          <div class="img-cap">Макетна плата зверху (9 ІС, живлення 5 В)</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+          <div class="card">
+            <h3><span class="card-num">1</span> Верхній ряд</h3>
+            <p>Три 7-сегментні індикатори (<code>0–999 мс</code>), світлодіоди <code>LED_GO</code> (зелений), <code>LED_A</code> (червоний), <code>LED_B</code> (синій), резистори <code>330 Ом</code>, кнопка <strong>«Старт»</strong> та вхід живлення <code>+5 В / GND</code>.</p>
+          </div>
+          <div class="card">
+            <h3><span class="card-num coral">2</span> Середній ряд</h3>
+            <p>Каскад лічильників-драйверів <code>3 × CD40110BE</code> і кварцовий генератор <code>CD4060BE</code> (<code>32 768 Гц</code> → <code>1024 Гц</code> / <code>128 Гц</code>).</p>
+          </div>
+          <div class="card">
+            <h3><span class="card-num teal">3</span> Нижній ряд</h3>
+            <p>Кнопки гравців <strong>A</strong> і <strong>B</strong> з RC-антибрязкотом, <code>SN74HC14N</code>, <code>NE555</code>, <code>2 × CD4013BE</code> і <code>SN74HC08N</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">8 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: RESULTS & THANKS -->
+  <section class="slide">
+    <div class="deco-blob" style="width:260px;height:260px;left:-90px;bottom:-90px;background:rgba(240,90,62,0.08);"></div>
+
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="kicker">Верифікація</span>
+        <h2>Підсумки: збіг теорії з експериментом</h2>
+      </div>
+      <span class="tag tag-teal">Результат</span>
+    </div>
+    <div class="body" style="gap:24px;">
+      <table>
+        <tr>
+          <th>Параметр / вузол</th>
+          <th>Теоретичний розрахунок</th>
+          <th>Експеримент (макетка)</th>
+          <th>Статус</th>
+        </tr>
+        <tr>
+          <td>Тактова частота <code>CD4060 Q5</code></td>
+          <td><code>1024,00 Гц</code> (<code>T = 976,56 мкс</code>)</td>
+          <td><strong><code>1024,59 Гц</code></strong> (<code>T = 976 мкс</code>, 50%)</td>
+          <td><span class="pill pill-t">✓ &lt; 0,06%</span></td>
+        </tr>
+        <tr>
+          <td>Коротка затримка <code>NE555</code></td>
+          <td><code>1,55–1,73 с</code></td>
+          <td><strong><code>≈ 1,61 с</code></strong></td>
+          <td><span class="pill pill-t">✓ У допуску</span></td>
+        </tr>
+        <tr>
+          <td>Антибрязкіт кнопки «Старт»</td>
+          <td><code>3τ = 300 мкс</code> (спад без брязкоту)</td>
+          <td>Монотонний спад <code>≈ 300 мкс</code></td>
+          <td><span class="pill pill-t">✓ Підтверджено</span></td>
+        </tr>
+        <tr>
+          <td>Взаємне блокування і фальстарт</td>
+          <td><code>D_A=Q̄_B</code>, <code>D_B=Q̄_A</code>, <code>D_GO=Q̄_A·Q̄_B</code></td>
+          <td>2-й гравець заблокований; фальстарт → <code>000</code></td>
+          <td><span class="pill pill-t">✓ Підтверджено</span></td>
+        </tr>
+        <tr>
+          <td>Принципова схема KiCad</td>
+          <td>0 ERC, DIP-панельки, 9×100 нФ</td>
+          <td><code>0 ERC</code>, PDF схеми, BOM</td>
+          <td><span class="pill pill-t">✓ Готово</span></td>
+        </tr>
+      </table>
+
+      <div class="thanks-banner">
+        <div class="deco-blob" style="width:280px;height:280px;right:-70px;top:-90px;background:rgba(43,78,255,0.28);"></div>
+        <div class="deco-blob" style="width:220px;height:220px;left:-60px;bottom:-80px;background:rgba(240,90,62,0.25);"></div>
+        <h3>Дякую за увагу!</h3>
+        <div class="thanks-accent"></div>
+      </div>
+    </div>
+    <div class="ftr">
+      <span>Реакціометр на двох гравців · Арсен Франчук</span>
+      <span class="ftr-page">9 / 9</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-bar">
+  <button onclick="go(-1)" title="Назад (←)">←</button>
+  <span id="counter">1 / 9</span>
+  <button onclick="go(1)" title="Вперед (→)">→</button>
+  <button onclick="toggleFS()" title="На весь екран (F)">⛶</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.96;
+    slides.forEach(s => s.style.transform = `scale(${scale})`);
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+    document.getElementById('counter').textContent = `${cur + 1} / ${slides.length}`;
+  }
+  function go(d) { show(cur + d); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', e => {
+    if (['ArrowRight', 'Space', 'PageDown'].includes(e.code)) { e.preventDefault(); go(1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.code)) { e.preventDefault(); go(-1); }
+    else if (e.key === 'f' || e.key === 'F') toggleFS();
+  });
+  fit();
+</script>
+</body>
+</html>

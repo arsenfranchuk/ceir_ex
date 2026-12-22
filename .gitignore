@@ -4,9 +4,13 @@ Digital.zip
 .agents/
 .agent/
 ceir_exams.pdf
+demo_uploads/
+reaction-meter-standalone*.html
+Текст_захисту.md
 
 # KiCad backups & temporary files
 kicad/*-backups/
+kicad/.history/
 *.lck
 *.kicad_prl
 fp-info-cache

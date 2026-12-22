@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<circuit>
+  <version>2</version>
+  <attributes>
+    <entry>
+      <string>Description</string>
+      <string>Mutual Lockout and False-Start Result Decoding (U3, U4A CD4013BE)</string>
+    </entry>
+  </attributes>
+  <visualElements>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q_GO</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q_A</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="200"/>
+    </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q_B</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="300"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Not</elementName>
+      <elementAttributes/>
+      <pos x="220" y="140"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Not</elementName>
+      <elementAttributes/>
+      <pos x="220" y="240"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Not</elementName>
+      <elementAttributes/>
+      <pos x="220" y="340"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+        <entry>
+          <string>Inputs</string>
+          <int>3</int>
+        </entry>
+      </elementAttributes>
+      <pos x="380" y="100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>WIN_A</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="120"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+        <entry>
+          <string>Inputs</string>
+          <int>3</int>
+        </entry>
+      </elementAttributes>
+      <pos x="380" y="200"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>WIN_B</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="220"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+      </elementAttributes>
+      <pos x="380" y="300"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>FS_A</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="320"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+      </elementAttributes>
+      <pos x="380" y="380"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>FS_B</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="400"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Testcase</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Lockout_Decode_Test</string>
+        </entry>
+        <entry>
+          <string>Testdata</string>
+          <testData>
+            <dataString>Q_GO Q_A Q_B WIN_A WIN_B FS_A FS_B
+0    0   0   0     0     0    0
+0    0   1   0     0     0    1
+0    1   0   0     0     1    0
+0    1   1   0     0     1    1
+1    0   0   0     0     0    0
+1    0   1   0     1     0    0
+1    1   0   1     0     0    0
+1    1   1   0     0     0    0
+</dataString>
+          </testData>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="440"/>
+    </visualElement>
+  </visualElements>
+  <wires>
+    <!-- Q_GO bus (x=140), split at junctions (140,100), (140,140), (140,200) -->
+    <wire><p1 x="100" y="100"/><p2 x="140" y="100"/></wire>
+    <wire><p1 x="140" y="100"/><p2 x="380" y="100"/></wire>
+    <wire><p1 x="140" y="100"/><p2 x="140" y="140"/></wire>
+    <wire><p1 x="140" y="140"/><p2 x="220" y="140"/></wire>
+    <wire><p1 x="140" y="140"/><p2 x="140" y="200"/></wire>
+    <wire><p1 x="140" y="200"/><p2 x="380" y="200"/></wire>
+
+    <!-- ~Q_GO bus (x=280), split at (280,300) -->
+    <wire><p1 x="260" y="140"/><p2 x="280" y="140"/></wire>
+    <wire><p1 x="280" y="140"/><p2 x="280" y="300"/></wire>
+    <wire><p1 x="280" y="300"/><p2 x="380" y="300"/></wire>
+    <wire><p1 x="280" y="300"/><p2 x="280" y="380"/></wire>
+    <wire><p1 x="280" y="380"/><p2 x="380" y="380"/></wire>
+
+    <!-- Q_A bus (x=120), split at (120,200) and (120,240) -->
+    <wire><p1 x="100" y="200"/><p2 x="120" y="200"/></wire>
+    <wire><p1 x="120" y="200"/><p2 x="120" y="120"/></wire>
+    <wire><p1 x="120" y="120"/><p2 x="380" y="120"/></wire>
+    <wire><p1 x="120" y="200"/><p2 x="120" y="240"/></wire>
+    <wire><p1 x="120" y="240"/><p2 x="220" y="240"/></wire>
+    <wire><p1 x="120" y="240"/><p2 x="120" y="340"/></wire>
+    <wire><p1 x="120" y="340"/><p2 x="380" y="340"/></wire>
+
+    <!-- ~Q_A to WIN_B middle input (y=220) -->
+    <wire><p1 x="260" y="240"/><p2 x="320" y="240"/></wire>
+    <wire><p1 x="320" y="240"/><p2 x="320" y="220"/></wire>
+    <wire><p1 x="320" y="220"/><p2 x="380" y="220"/></wire>
+
+    <!-- Q_B bus (x=180), split at (180,300) and (180,340) -->
+    <wire><p1 x="100" y="300"/><p2 x="180" y="300"/></wire>
+    <wire><p1 x="180" y="300"/><p2 x="180" y="260"/></wire>
+    <wire><p1 x="180" y="260"/><p2 x="340" y="260"/></wire>
+    <wire><p1 x="340" y="260"/><p2 x="340" y="240"/></wire>
+    <wire><p1 x="340" y="240"/><p2 x="380" y="240"/></wire>
+    <wire><p1 x="180" y="300"/><p2 x="180" y="340"/></wire>
+    <wire><p1 x="180" y="340"/><p2 x="220" y="340"/></wire>
+    <wire><p1 x="180" y="340"/><p2 x="180" y="420"/></wire>
+    <wire><p1 x="180" y="420"/><p2 x="380" y="420"/></wire>
+
+    <!-- ~Q_B to WIN_A bottom input (y=140) -->
+    <wire><p1 x="260" y="340"/><p2 x="300" y="340"/></wire>
+    <wire><p1 x="300" y="340"/><p2 x="300" y="160"/></wire>
+    <wire><p1 x="300" y="160"/><p2 x="360" y="160"/></wire>
+    <wire><p1 x="360" y="160"/><p2 x="360" y="140"/></wire>
+    <wire><p1 x="360" y="140"/><p2 x="380" y="140"/></wire>
+
+    <!-- Outputs -->
+    <wire><p1 x="460" y="120"/><p2 x="540" y="120"/></wire>
+    <wire><p1 x="460" y="220"/><p2 x="540" y="220"/></wire>
+    <wire><p1 x="460" y="320"/><p2 x="540" y="320"/></wire>
+    <wire><p1 x="460" y="400"/><p2 x="540" y="400"/></wire>
+  </wires>
+  <measurementOrdering/>
+</circuit>

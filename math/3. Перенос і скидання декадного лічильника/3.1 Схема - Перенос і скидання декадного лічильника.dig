@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<circuit>
+  <version>2</version>
+  <attributes>
+    <entry>
+      <string>Description</string>
+      <string>Decade Counter Carry-Out and Rollover Logic (CD40110BE)</string>
+    </entry>
+  </attributes>
+  <visualElements>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>CKu</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q3</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q1</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="260"/>
+    </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Q0</string>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="340"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Not</elementName>
+      <elementAttributes/>
+      <pos x="200" y="100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+        <entry>
+          <string>Inputs</string>
+          <int>3</int>
+        </entry>
+      </elementAttributes>
+      <pos x="320" y="100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Not</elementName>
+      <elementAttributes/>
+      <pos x="440" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>CARRY</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="120"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>CO_N</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>And</elementName>
+      <elementAttributes>
+        <entry>
+          <string>wideShape</string>
+          <boolean>true</boolean>
+        </entry>
+      </elementAttributes>
+      <pos x="320" y="240"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Out</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>R10</string>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="260"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Testcase</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>Carry_Reset_Test</string>
+        </entry>
+        <entry>
+          <string>Testdata</string>
+          <testData>
+            <dataString>CKu Q3 Q1 Q0 CARRY CO_N R10
+0   0  0  0  0     1    0
+0   0  0  1  0     1    0
+0   0  1  0  0     1    0
+0   0  1  1  0     1    0
+0   1  0  0  0     1    0
+0   1  0  1  1     0    0
+0   1  1  0  0     1    1
+0   1  1  1  1     0    1
+1   0  0  0  0     1    0
+1   0  0  1  0     1    0
+1   0  1  0  0     1    0
+1   0  1  1  0     1    0
+1   1  0  0  0     1    0
+1   1  0  1  0     1    0
+1   1  1  0  0     1    1
+1   1  1  1  0     1    1
+</dataString>
+          </testData>
+        </entry>
+      </elementAttributes>
+      <pos x="100" y="400"/>
+    </visualElement>
+  </visualElements>
+  <wires>
+    <!-- CKu -> Not -> CARRY in1 (y=100) -->
+    <wire><p1 x="100" y="100"/><p2 x="200" y="100"/></wire>
+    <wire><p1 x="240" y="100"/><p2 x="320" y="100"/></wire>
+
+    <!-- Q3 -> CARRY in2 (y=120) and R10 in1 (y=240) -->
+    <wire><p1 x="100" y="180"/><p2 x="140" y="180"/></wire>
+    <wire><p1 x="140" y="180"/><p2 x="140" y="120"/></wire>
+    <wire><p1 x="140" y="120"/><p2 x="320" y="120"/></wire>
+    <wire><p1 x="140" y="180"/><p2 x="140" y="240"/></wire>
+    <wire><p1 x="140" y="240"/><p2 x="320" y="240"/></wire>
+
+    <!-- Q1 -> R10 in2 (y=280) -->
+    <wire><p1 x="100" y="260"/><p2 x="180" y="260"/></wire>
+    <wire><p1 x="180" y="260"/><p2 x="180" y="280"/></wire>
+    <wire><p1 x="180" y="280"/><p2 x="320" y="280"/></wire>
+
+    <!-- Q0 -> CARRY in3 (y=140) -->
+    <wire><p1 x="100" y="340"/><p2 x="260" y="340"/></wire>
+    <wire><p1 x="260" y="340"/><p2 x="260" y="140"/></wire>
+    <wire><p1 x="260" y="140"/><p2 x="320" y="140"/></wire>
+
+    <!-- CARRY -> Out and Not -> CO_N (split at x=420,y=120) -->
+    <wire><p1 x="400" y="120"/><p2 x="420" y="120"/></wire>
+    <wire><p1 x="420" y="120"/><p2 x="540" y="120"/></wire>
+    <wire><p1 x="420" y="120"/><p2 x="420" y="180"/></wire>
+    <wire><p1 x="420" y="180"/><p2 x="440" y="180"/></wire>
+    <wire><p1 x="480" y="180"/><p2 x="540" y="180"/></wire>
+
+    <!-- R10 -> Out -->
+    <wire><p1 x="400" y="260"/><p2 x="540" y="260"/></wire>
+  </wires>
+  <measurementOrdering/>
+</circuit>
